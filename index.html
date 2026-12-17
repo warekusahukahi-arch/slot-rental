@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中古スロット レンタルMVP</title>
+  <style>
+    :root {
+      --bg: #f6f6f6;
+      --surface: #ffffff;
+      --text: #1a1a1a;
+      --muted: #666666;
+      --border: #dcdcdc;
+      --accent: #1a1a1a;
+      --accent-hover: #333333;
+      --danger: #b3261e;
+      --ok: #1f5f3a;
+      --warn: #7a5200;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    /* Password Lock */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 28px 24px;
+    }
+    .lock-card h1 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+    .lock-card p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Layout */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.02em;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    h2 {
+      font-size: 18px;
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      font-size: 15px;
+      margin: 16px 0 8px;
+    }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      margin-bottom: 16px;
+    }
+
+    /* Buttons & Forms */
+    button, .btn {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 14px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled {
+      background: #cccccc;
+      border-color: #cccccc;
+      color: #666666;
+      cursor: not-allowed;
+    }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: #efefef;
+    }
+    .btn-danger {
+      background: var(--surface);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: #fbeaea;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .field { margin-bottom: 12px; }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    /* Product Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+    .card-img-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #ececec;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .meta-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .badge-ok { border-color: var(--ok); color: var(--ok); }
+    .badge-rent { border-color: var(--warn); color: var(--warn); }
+    .badge-stop { border-color: #999; color: #666; }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 12px;
+      flex: 1;
+    }
+    .card-price {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .next-date {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+
+    /* Panel / Box */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    /* Modal (Image Preview + Date Select) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 500;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 820px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 18px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .main-img-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #ececec;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .main-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-list {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .thumb-btn {
+      padding: 0;
+      border: 1px solid var(--border);
+      background: #f0f0f0;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+    }
+    .thumb-btn.active {
+      border: 2px solid var(--accent);
+    }
+    .thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .price-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 12px;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+    .price-box .total {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      font-size: 13px;
+      min-width: 680px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f0f0f0; font-weight: 600; }
+
+    /* CMS Image Preview */
+    .cms-img-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .cms-img-item {
+      border: 1px solid var(--border);
+      background: #f5f5f5;
+      padding: 4px;
+      text-align: center;
+    }
+    .cms-img-item img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Checkout */
+    .pay-methods {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .pay-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-weight: 400;
+      cursor: pointer;
+    }
+    .pay-option input { width: auto; }
+
+    .msg-error { color: var(--danger); font-size: 13px; margin-top: 6px; }
+    .msg-ok { color: var(--ok); font-size: 13px; margin-top: 6px; }
+
+    /* Mobile */
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      .modal-grid { grid-template-columns: 1fr; }
+      .header-inner { flex-direction: column; align-items: stretch; }
+      nav { display: grid; grid-template-columns: repeat(2, 1fr); }
+      .nav-btn { text-align: center; }
+      .cms-img-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    /* Storefront visual direction: warm, restrained second-hand equipment catalog */
+    :root {
+      --bg: #f2f0eb;
+      --surface: #fffefa;
+      --text: #262722;
+      --muted: #77786f;
+      --border: #deddd4;
+      --accent: #353a31;
+      --accent-hover: #4b5145;
+      --danger: #9c3f32;
+      --ok: #4b634b;
+      --warn: #8a6c34;
+      --paper-shadow: 0 2px 8px rgba(32, 33, 28, .045);
+    }
+    body { background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.7; }
+    header { background: rgba(255,254,250,.97); border-bottom-color: #d6d4ca; }
+    .header-inner { max-width: 1240px; padding-top: 16px; padding-bottom: 16px; }
+    .brand { font-size: 17px; letter-spacing: .04em; }
+    .nav-btn { border-color: transparent; padding: 8px 13px; color: #62645b; }
+    .nav-btn.active { background: transparent; color: var(--text); border-color: transparent; box-shadow: inset 0 -2px #747d65; }
+    main { max-width: 1240px; padding-top: 34px; }
+    h2 { font-size: clamp(21px, 2.5vw, 28px); letter-spacing: .015em; border-bottom-color: #d5d3c9; padding-bottom: 13px; }
+    h3 { line-height: 1.45; }
+    .note { color: #65665e; background: #ebe9e1; border: 0; border-left: 2px solid #8b927c; padding: 14px 17px; line-height: 1.85; }
+    button, .btn { min-height: 42px; border-radius: 2px; letter-spacing: .015em; }
+    input, textarea, select { min-height: 44px; border-color: #d3d2c8; border-radius: 2px; background-color: var(--surface); }
+    input:focus, textarea:focus, select:focus { outline: 2px solid #858d78; outline-offset: 1px; }
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 20px; }
+    .card { border: 0; background: transparent; box-shadow: none; }
+    .card-img-wrap { border: 1px solid #deddd4; background: #e8e6df; }
+    .card-body { padding: 12px 2px 2px; }
+    .meta-line { margin-bottom: 8px; font-size: 11px; letter-spacing: .04em; }
+    .badge { padding: 3px 9px; font-size: 10px; letter-spacing: .03em; background: transparent; }
+    .card-title { font-size: 17px; margin-bottom: 7px; }
+    .card-desc { color: #6d6e66; line-height: 1.75; }
+    .card-price { font-size: 15px; border-top: 1px solid var(--border); padding-top: 10px; }
+    .panel, .lock-card, .modal { background: var(--surface); border-color: var(--border); box-shadow: var(--paper-shadow); }
+    .panel { padding: clamp(16px, 3vw, 24px); }
+    .modal { border: 1px solid var(--border); }
+    .price-box { background: #efeee8; border-color: #deddd4; }
+    th { background: #eeede6; }
+    .pay-option { background: #fffefa; }
+    .cms-img-item { background: #f1f0ea; }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }
+    }
+    @media (max-width: 640px) {
+      .header-inner { gap: 8px; padding: 12px 14px; }
+      nav { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 2px; }
+      .nav-btn { padding: 8px 5px; font-size: 12px; }
+      main { padding: 22px 14px 40px; }
+      .grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px 12px; }
+      .card-body { padding-top: 9px; }
+      .card-title { font-size: 14px; }
+      .card-desc { font-size: 12px; }
+      .card-price { font-size: 12px; }
+      .badge { font-size: 9px; padding: 2px 5px; }
+      .modal { padding: 14px; }
+      .cms-img-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    }
+    @media (max-width: 360px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Password Lock -->
+  <div id="lock-screen">
+    <div class="lock-card">
+      <h1>プレビュー認証</h1>
+      <p>閲覧パスワードを入力してください。</p>
+      <div class="field">
+        <label for="pw-input">パスワード</label>
+        <input id="pw-input" type="password" placeholder="パスワードを入力">
+      </div>
+      <button id="pw-submit" style="width:100%;">開く</button>
+      <div id="pw-error" class="msg-error"></div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">家スロ レンタル（MVP）</div>
+      <nav>
+        <button class="nav-btn active" data-view="catalog">商品一覧</button>
+        <button class="nav-btn" data-view="return">返却・レンタルアップ</button>
+        <button class="nav-btn" data-view="admin">管理画面 (CMS)</button>
+        <button class="nav-btn" id="lock-btn">ロック</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Catalog View -->
+    <section id="view-catalog" class="view active">
+      <h2>レンタル実機一覧</h2>
+      <div class="note">
+        ・レンタル期間は3日〜31日間です（1〜2日レンタルは対象外）。<br>
+        ・送料はお客様負担（着払いまたは別途実費）となります。<br>
+        ・仕入額は非公開です。表示価格は料率設定と端数処理（小数点切り上げ・1の位四捨五入）により自動算出されます。<br>
+        ・予定レンタル開始日は目安であり、現レンタル者の延長やレンタルアップ（買取）は考慮していません。
+      </div>
+      <div id="product-grid" class="grid"></div>
+    </section>
+
+    <!-- 2. Checkout View -->
+    <section id="view-checkout" class="view">
+      <h2>お支払い・お申し込み確認</h2>
+      <div class="panel" id="checkout-summary"></div>
+      <div class="panel">
+        <h3>お客様情報</h3>
+        <div class="row">
+          <div class="field">
+            <label for="co-name">お名前</label>
+            <input id="co-name" type="text" placeholder="例：山田 太郎">
+          </div>
+          <div class="field">
+            <label for="co-phone">電話番号（返却照会に使用）</label>
+            <input id="co-phone" type="tel" placeholder="例：090-1234-5678">
+          </div>
+        </div>
+        <div class="field">
+          <label for="co-email">メールアドレス</label>
+          <input id="co-email" type="email" placeholder="example@example.com">
+        </div>
+        <div class="field">
+          <label for="co-address">お届け先住所</label>
+          <input id="co-address" type="text" placeholder="東京都〇〇区...">
+        </div>
+
+        <h3>お支払い方法（KOMOJU連携想定）</h3>
+        <div class="pay-methods">
+          <label class="pay-option"><input type="radio" name="paymethod" value="クレジットカード" checked> クレジットカード</label>
+          <label class="pay-option"><input type="radio" name="paymethod" value="PayPay"> PayPay</label>
+          <label class="pay-option"><input type="radio" name="paymethod" value="コンビニ決済"> コンビニ決済</label>
+        </div>
+
+        <div class="field">
+          <label style="font-weight:400; display:flex; gap:8px; align-items:center;">
+            <input id="co-agree" type="checkbox" style="width:auto;">
+            送料はお客様負担・返却時は発送通知を行うことに同意します。
+          </label>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="co-submit">お支払いを確定する</button>
+          <button class="btn-outline" id="co-cancel">一覧に戻る</button>
+        </div>
+        <div id="co-msg"></div>
+      </div>
+    </section>
+
+    <!-- 3. Return / Rental-up View -->
+    <section id="view-return" class="view">
+      <h2>返却・レンタルアップ照会</h2>
+      <div class="panel">
+        <p style="margin-top:0; font-size:13px; color:var(--muted);">
+          テスト照会用：注文番号 <strong>ORD-1002</strong> / 電話番号 <strong>090-1234-5678</strong>（または新規注文した番号）
+        </p>
+        <div class="row">
+          <div class="field">
+            <label for="ret-order">注文番号</label>
+            <input id="ret-order" type="text" placeholder="例：ORD-1002">
+          </div>
+          <div class="field">
+            <label for="ret-phone">注文時の電話番号</label>
+            <input id="ret-phone" type="tel" placeholder="例：090-1234-5678">
+          </div>
+        </div>
+        <button id="ret-search">照会する</button>
+        <div id="ret-error" class="msg-error"></div>
+      </div>
+      <div id="ret-result"></div>
+    </section>
+
+    <!-- 4. Admin CMS View -->
+    <section id="view-admin" class="view">
+      <h2>管理画面 (CMS / 社員共有用モック)</h2>
+
+      <div class="panel">
+        <h3>グローバル料率・バッファ設定</h3>
+        <div class="row">
+          <div class="field">
+            <label for="set-r1">3〜6日 日割り (%)</label>
+            <input id="set-r1" type="number" step="0.1">
+          </div>
+          <div class="field">
+            <label for="set-r2">7〜14日 日割り (%)</label>
+            <input id="set-r2" type="number" step="0.1">
+          </div>
+          <div class="field">
+            <label for="set-r3">15〜31日 日割り (%)</label>
+            <input id="set-r3" type="number" step="0.1">
+          </div>
+          <div class="field">
+            <label for="set-buf">返却後バッファ (日)</label>
+            <input id="set-buf" type="number" min="0">
+          </div>
+          <div class="field">
+            <label for="set-mult">レンタルアップ係数 (倍)</label>
+            <input id="set-mult" type="number" step="0.1">
+          </div>
+        </div>
+        <button id="save-settings">設定を保存してフロントに反映</button>
+        <span id="set-msg" class="msg-ok" style="margin-left:10px;"></span>
+      </div>
+
+      <div class="panel">
+        <h3 id="form-title">商品登録・編集（画像最大5枚・自動1:1トリミング）</h3>
+        <input id="edit-id" type="hidden">
+        <div class="row">
+          <div class="field">
+            <label for="p-code">管理番号</label>
+            <input id="p-code" type="text" placeholder="例：SLOT-0007">
+          </div>
+          <div class="field">
+            <label for="p-name">商品名</label>
+            <input id="p-name" type="text" placeholder="例：スマスロ 〇〇">
+          </div>
+          <div class="field">
+            <label for="p-cost">仕入額 (円・フロント非公開)</label>
+            <input id="p-cost" type="number" min="1000" placeholder="例：60000">
+          </div>
+        </div>
+        <div class="field">
+          <label for="p-desc">商品詳細</label>
+          <textarea id="p-desc" rows="2" placeholder="設定キー・ドアキー・コイン不要機・状態など"></textarea>
+        </div>
+        <div class="field">
+          <label for="p-img-files">商品画像を追加（最大5枚まで / 1:1に自動トリミング）</label>
+          <input id="p-img-files" type="file" accept="image/*" multiple>
+          <div id="cms-img-preview" class="cms-img-grid"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="save-product">保存する</button>
+          <button class="btn-outline" id="reset-product-form">フォームをクリア</button>
+        </div>
+        <div id="prod-msg" class="msg-ok"></div>
+      </div>
+
+      <div class="panel">
+        <h3>登録台一覧・ステータス管理</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>管理番号</th>
+                <th>商品名</th>
+                <th>画像数</th>
+                <th>仕入額(内部)</th>
+                <th>ステータス</th>
+                <th>返却予定 / 次回開始目安</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rental Image & Date Modal -->
+  <div id="rental-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <strong id="m-title">機種詳細</strong>
+        <button class="btn-outline" id="m-close">閉じる</button>
+      </div>
+      <div class="modal-grid">
+        <div>
+          <div class="main-img-box"><img id="m-main-img" src="" alt=""></div>
+          <div id="m-thumbs" class="thumb-list"></div>
+        </div>
+        <div>
+          <div id="m-meta" style="font-size:12px; color:var(--muted); margin-bottom:6px;"></div>
+          <p id="m-desc" style="font-size:13px; margin-top:0;"></p>
+          <div class="row">
+            <div class="field">
+              <label for="m-start">開始日（希望到着日）</label>
+              <input id="m-start" type="date">
+            </div>
+            <div class="field">
+              <label for="m-end">返却日（発送通知予定）</label>
+              <input id="m-end" type="date">
+            </div>
+          </div>
+          <div class="price-box">
+            <div id="m-calc-detail">期間を選択してください（3日〜31日）</div>
+            <div id="m-calc-total" class="total">-</div>
+          </div>
+          <div id="m-error" class="msg-error"></div>
+          <button id="m-to-checkout" style="width:100%; margin-top:8px;">お支払いへ進む</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PASS = "1234";
+    const STORAGE_KEY = "slot_rental_mvp_v3";
+
+    function svgPlaceholder(code, label) {
+      const hue = [...String(code)].reduce((n, c) => n + c.charCodeAt(0), 0) % 3;
+      const trims = ["#777d67", "#95724f", "#697b80"];
+      const trim = trims[hue];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+        <rect width="600" height="600" fill="#e8e6df"/>
+        <path d="M0 455h600v145H0z" fill="#dedbd2"/><path d="M100 463h400l26 28H74z" fill="#d1cec5"/>
+        <ellipse cx="300" cy="482" rx="160" ry="18" fill="#c8c5bc"/>
+        <g stroke="#282a27" stroke-width="8" stroke-linejoin="round">
+          <path d="M202 91h196l26 37v320H176V128z" fill="#3d403b"/>
+          <path d="M202 91h196l16 36H187z" fill="${trim}"/>
+          <path d="M201 145h198v149H201z" fill="#202522"/>
+          <path d="M217 161h166v116H217z" fill="#565c51" stroke="#8c8e7e" stroke-width="4"/>
+          <path d="M227 172h146v92H227z" fill="#777967" stroke="none"/>
+          <path d="M201 307h198v72H201z" fill="#282c29"/>
+          <circle cx="247" cy="341" r="19" fill="${trim}" stroke="#b8b7a9" stroke-width="4"/>
+          <circle cx="300" cy="341" r="19" fill="#d2c9a7" stroke="#b8b7a9" stroke-width="4"/>
+          <circle cx="353" cy="341" r="19" fill="${trim}" stroke="#b8b7a9" stroke-width="4"/>
+          <path d="M197 393h206v31H197z" fill="#5a5d54"/>
+          <path d="M216 432v16m168-16v16" fill="none" stroke="#20221f" stroke-width="10"/>
+        </g>
+        <rect x="35" y="35" width="530" height="530" fill="none" stroke="#c8c5bc" stroke-width="2"/>
+        <text x="300" y="530" text-anchor="middle" font-family="sans-serif" font-size="15" letter-spacing="2" fill="#5b5c55">${code}</text>
+        <text x="300" y="553" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#65665e">${label}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr + "T00:00:00");
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+    function todayStr(offset = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return d.toISOString().slice(0, 10);
+    }
+
+    const DEFAULT_STATE = {
+      settings: { r1: 7, r2: 5, r3: 3, bufferDays: 2, buyoutMult: 1.5 },
+      products: [
+        {
+          id: "SLOT-0001",
+          name: "L ToLOVEるダークネス",
+          cost: 90000,
+          desc: "スマスロユニット・ドアキー・設定キー・ボリューム付き。家庭用100V対応。",
+          status: "available",
+          returnDue: "",
+          images: [
+            "L ToLOVEるダークネス.jpg"
+          ]
+        },
+        {
+          id: "SLOT-0002",
+          name: "スマスロ モンキーターンV",
+          cost: 120000,
+          desc: "人気機種。データカウンター接続可ユニット搭載。動作確認・清掃済み。",
+          status: "rented",
+          returnDue: todayStr(5),
+          images: [
+            "スマスロ モンキーターンV.jpg"
+          ]
+        },
+        {
+          id: "SLOT-0003",
+          name: "スマスロ 北斗の拳",
+          cost: 65000,
+          desc: "家庭用電源対応・簡易説明書付き。レバー・ボタン反応良好。",
+          status: "available",
+          returnDue: "",
+          images: ["スマスロ 北斗の拳.jpg"]
+        },
+        {
+          id: "SLOT-0004",
+          name: "マイジャグラーV",
+          cost: 110000,
+          desc: "コイン不要機付き。GOGOランプ傷なし、静音加工済み。",
+          status: "available",
+          returnDue: "",
+          images: ["マイジャグラーV.webp"]
+        },
+        {
+          id: "SLOT-0005",
+          name: "パチスロ 革命機ヴァルヴレイヴ",
+          cost: 55000,
+          desc: "スマスロユニット付き。迫力のある筐体演出を自宅で楽しめます。",
+          status: "returning",
+          returnDue: todayStr(1),
+          images: ["パチスロ 革命機ヴァルヴレイヴ.webp"]
+        },
+        {
+          id: "SLOT-0006",
+          name: "パチスロ 甲鉄城のカバネリ",
+          cost: 70000,
+          desc: "コイン不要機・ドアキー・設定キー・ボリューム付き。パネル良好。",
+          status: "available",
+          returnDue: "",
+          images: ["パチスロ 甲鉄城のカバネリ.jpg"]
+        }
+      ],
+      orders: [
+        {
+          orderId: "ORD-1002",
+          productId: "SLOT-0002",
+          phone: "090-1234-5678",
+          name: "テスト顧客",
+          startDate: todayStr(-2),
+          endDate: todayStr(5),
+          days: 7,
+          rentalFee: 42000,
+          status: "rented",
+          trackingNo: ""
+        }
+      ]
+    };
+
+    let state = loadState();
+    let draftImages = [];
+    let activeRental = null; // { productId, startDate, endDate, days, fee }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // 端数処理：小数点切り上げ → 1の位四捨五入（1の位が0になる）
+    function roundFee(val) {
+      const ceiled = Math.ceil(val);
+      return Math.round(ceiled / 10) * 10;
+    }
+    function getRate(days) {
+      if (days >= 3 && days <= 6) return Number(state.settings.r1);
+      if (days >= 7 && days <= 14) return Number(state.settings.r2);
+      if (days >= 15 && days <= 31) return Number(state.settings.r3);
+      return null;
+    }
+    function calcRentalFee(cost, days) {
+      const rate = getRate(days);
+      if (rate === null) return null;
+      return { rate, fee: roundFee(cost * (rate / 100) * days) };
+    }
+    function statusLabel(s) {
+      return {
+        available: "レンタル可能",
+        rented: "レンタル中",
+        returning: "返却中",
+        paused: "一時停止",
+        sold: "売却済"
+      }[s] || s;
+    }
+
+    // Lock screen
+    function checkLock() {
+      if (sessionStorage.getItem("mvp_unlocked") === "1") {
+        document.getElementById("lock-screen").style.display = "none";
+      }
+    }
+    document.getElementById("pw-submit").addEventListener("click", () => {
+      const val = document.getElementById("pw-input").value;
+      if (val === PASS) {
+        sessionStorage.setItem("mvp_unlocked", "1");
+        document.getElementById("lock-screen").style.display = "none";
+        document.getElementById("pw-error").textContent = "";
+      } else {
+        document.getElementById("pw-error").textContent = "パスワードが違います。";
+      }
+    });
+    document.getElementById("pw-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") document.getElementById("pw-submit").click();
+    });
+    document.getElementById("lock-btn").addEventListener("click", () => {
+      sessionStorage.removeItem("mvp_unlocked");
+      document.getElementById("pw-input").value = "";
+      document.getElementById("lock-screen").style.display = "flex";
+    });
+
+    // Navigation
+    function showView(name) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + name).classList.add("active");
+      document.querySelectorAll(".nav-btn[data-view]").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === name);
+      });
+      if (name === "catalog") renderCatalog();
+      if (name === "admin") renderAdmin();
+    }
+    document.querySelectorAll(".nav-btn[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => showView(btn.dataset.view));
+    });
+
+    // Catalog Render
+    function renderCatalog() {
+      const grid = document.getElementById("product-grid");
+      grid.innerHTML = "";
+      state.products.forEach(p => {
+        if (p.status === "paused") return;
+        const img = (p.images && p.images[0]) ? p.images[0] : svgPlaceholder(p.id, p.name);
+        const minPrice = calcRentalFee(p.cost, 3).fee;
+        const badgeCls = p.status === "available" ? "badge-ok" : (p.status === "sold" ? "badge-stop" : "badge-rent");
+        let nextInfo = "";
+        if ((p.status === "rented" || p.status === "returning") && p.returnDue) {
+          const nextDate = addDays(p.returnDue, Number(state.settings.bufferDays));
+          nextInfo = `<p class="next-date">予定レンタル開始日：${nextDate}〜<br>※延長・レンタルアップは考慮していません</p>`;
+        }
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-img-wrap"><img src="${img}" alt="${p.name}"></div>
+          <div class="card-body">
+            <div class="meta-line">
+              <span>${p.id}</span>
+              <span class="badge ${badgeCls}">${statusLabel(p.status)}</span>
+            </div>
+            <h3 class="card-title">${p.name}</h3>
+            <p class="card-desc">${p.desc}</p>
+            <div class="card-price">3日間〜 ¥${minPrice.toLocaleString()}〜（送料別）</div>
+            ${nextInfo}
+            <button data-id="${p.id}" ${p.status !== "available" ? "disabled" : ""}>
+              ${p.status === "available" ? "レンタルする" : statusLabel(p.status)}
+            </button>
+          </div>
+        `;
+        const btn = card.querySelector("button");
+        if (p.status === "available") {
+          btn.addEventListener("click", () => openRentalModal(p.id));
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    // Modal (Image first + date select)
+    function openRentalModal(productId) {
+      const p = state.products.find(x => x.id === productId);
+      if (!p) return;
+      document.getElementById("m-title").textContent = p.name;
+      document.getElementById("m-meta").textContent = `管理番号：${p.id} / 画像 ${(p.images || []).length}枚`;
+      document.getElementById("m-desc").textContent = p.desc;
+
+      const imgs = (p.images && p.images.length) ? p.images : [svgPlaceholder(p.id, p.name)];
+      const mainImg = document.getElementById("m-main-img");
+      mainImg.src = imgs[0];
+
+      const thumbs = document.getElementById("m-thumbs");
+      thumbs.innerHTML = "";
+      imgs.forEach((src, i) => {
+        const tb = document.createElement("button");
+        tb.type = "button";
+        tb.className = "thumb-btn" + (i === 0 ? " active" : "");
+        tb.innerHTML = `<img src="${src}" alt="">`;
+        tb.addEventListener("click", () => {
+          mainImg.src = src;
+          thumbs.querySelectorAll(".thumb-btn").forEach(b => b.classList.remove("active"));
+          tb.classList.add("active");
+        });
+        thumbs.appendChild(tb);
+      });
+
+      const sInput = document.getElementById("m-start");
+      const eInput = document.getElementById("m-end");
+      sInput.value = todayStr(4);
+      eInput.value = todayStr(10);
+
+      activeRental = { productId: p.id, startDate: sInput.value, endDate: eInput.value, days: 0, fee: 0 };
+      updateModalCalc();
+      document.getElementById("rental-modal").classList.add("open");
+    }
+
+    function updateModalCalc() {
+      if (!activeRental) return;
+      const p = state.products.find(x => x.id === activeRental.productId);
+      const sVal = document.getElementById("m-start").value;
+      const eVal = document.getElementById("m-end").value;
+      const err = document.getElementById("m-error");
+      const detail = document.getElementById("m-calc-detail");
+      const total = document.getElementById("m-calc-total");
+      const goBtn = document.getElementById("m-to-checkout");
+
+      if (!sVal || !eVal) {
+        err.textContent = "";
+        goBtn.disabled = true;
+        return;
+      }
+      const d1 = new Date(sVal + "T00:00:00");
+      const d2 = new Date(eVal + "T00:00:00");
+      const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
+      if (diff < 3 || diff > 31) {
+        err.textContent = "レンタル期間は3日〜31日間で選択してください。";
+        detail.textContent = `選択日数：${diff}日`;
+        total.textContent = "-";
+        goBtn.disabled = true;
+        return;
+      }
+      const calc = calcRentalFee(p.cost, diff);
+      err.textContent = "";
+      detail.textContent = `${diff}日間（日割り ${calc.rate}% 適用 / 送料お客様負担）`;
+      total.textContent = `¥${calc.fee.toLocaleString()}`;
+      activeRental.startDate = sVal;
+      activeRental.endDate = eVal;
+      activeRental.days = diff;
+      activeRental.fee = calc.fee;
+      goBtn.disabled = false;
+    }
+
+    document.getElementById("m-start").addEventListener("change", updateModalCalc);
+    document.getElementById("m-end").addEventListener("change", updateModalCalc);
+    document.getElementById("m-close").addEventListener("click", () => {
+      document.getElementById("rental-modal").classList.remove("open");
+    });
+    document.getElementById("m-to-checkout").addEventListener("click", () => {
+      document.getElementById("rental-modal").classList.remove("open");
+      const p = state.products.find(x => x.id === activeRental.productId);
+      document.getElementById("checkout-summary").innerHTML = `
+        <strong>${p.name}</strong>（管理番号：${p.id}）<br>
+        期間：${activeRental.startDate} 〜 ${activeRental.endDate}（${activeRental.days}日間）<br>
+        レンタル料金：<strong>¥${activeRental.fee.toLocaleString()}</strong>（送料はお客様負担）
+      `;
+      document.getElementById("co-msg").textContent = "";
+      showView("checkout");
+    });
+
+    // Checkout
+    document.getElementById("co-cancel").addEventListener("click", () => showView("catalog"));
+    document.getElementById("co-submit").addEventListener("click", () => {
+      const name = document.getElementById("co-name").value.trim();
+      const phone = document.getElementById("co-phone").value.trim();
+      const agree = document.getElementById("co-agree").checked;
+      const msg = document.getElementById("co-msg");
+      if (!activeRental || !name || !phone || !agree) {
+        msg.className = "msg-error";
+        msg.textContent = "お名前・電話番号・同意チェックを入力してください。";
+        return;
+      }
+      const orderId = "ORD-" + (1000 + state.orders.length + 1);
+      const p = state.products.find(x => x.id === activeRental.productId);
+      p.status = "rented";
+      p.returnDue = activeRental.endDate;
+      state.orders.push({
+        orderId,
+        productId: p.id,
+        phone,
+        name,
+        startDate: activeRental.startDate,
+        endDate: activeRental.endDate,
+        days: activeRental.days,
+        rentalFee: activeRental.fee,
+        status: "rented",
+        trackingNo: ""
+      });
+      saveState();
+      msg.className = "msg-ok";
+      msg.innerHTML = `お申し込みが完了しました。注文番号：<strong>${orderId}</strong>（返却・レンタルアップ照会に使用できます）`;
+      renderCatalog();
+    });
+
+    // Return / Rental-up
+    document.getElementById("ret-search").addEventListener("click", () => {
+      const oid = document.getElementById("ret-order").value.trim();
+      const ph = document.getElementById("ret-phone").value.trim();
+      const err = document.getElementById("ret-error");
+      const res = document.getElementById("ret-result");
+      const order = state.orders.find(o => o.orderId === oid && o.phone === ph);
+      if (!order) {
+        err.textContent = "一致する注文が見つかりません。";
+        res.innerHTML = "";
+        return;
+      }
+      err.textContent = "";
+      const p = state.products.find(x => x.id === order.productId);
+      const buyoutFull = roundFee(p.cost * Number(state.settings.buyoutMult));
+      const diff = Math.max(0, buyoutFull - order.rentalFee);
+
+      res.innerHTML = `
+        <div class="panel">
+          <h3>照会結果：${p ? p.name : order.productId}</h3>
+          <p style="font-size:13px;">
+            注文番号：<strong>${order.orderId}</strong> / ステータス：<strong>${statusLabel(order.status)}</strong><br>
+            レンタル期間：${order.startDate} 〜 ${order.endDate}（${order.days}日間）<br>
+            お支払い済みレンタル料：¥${order.rentalFee.toLocaleString()}
+          </p>
+          ${order.status === "rented" ? `
+            <div class="field">
+              <label for="ret-track">返却用 追跡番号（任意）</label>
+              <input id="ret-track" type="text" placeholder="例：1234-5678-9012">
+            </div>
+            <button id="btn-notify-return">発送通知を出して「返却中」にする</button>
+            <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
+            <h3>そのまま購入（レンタルアップ）</h3>
+            <p style="font-size:13px;">
+              通常買取価格：¥${buyoutFull.toLocaleString()} − 既払いレンタル費 ¥${order.rentalFee.toLocaleString()}<br>
+              今回の追加お支払い額：<strong>¥${diff.toLocaleString()}</strong>
+            </p>
+            <button class="btn-outline" id="btn-buyout">レンタルアップを購入確定する</button>
+          ` : `<p class="msg-ok">この注文はすでに「${statusLabel(order.status)}」です。</p>`}
+        </div>
+      `;
+      const btnRet = document.getElementById("btn-notify-return");
+      if (btnRet) {
+        btnRet.addEventListener("click", () => {
+          order.status = "returning";
+          order.trackingNo = document.getElementById("ret-track").value.trim();
+          if (p) p.status = "returning";
+          saveState();
+          document.getElementById("ret-search").click();
+        });
+      }
+      const btnBuy = document.getElementById("btn-buyout");
+      if (btnBuy) {
+        btnBuy.addEventListener("click", () => {
+          order.status = "sold";
+          if (p) p.status = "sold";
+          saveState();
+          document.getElementById("ret-search").click();
+        });
+      }
+    });
+
+    // Admin CMS
+    function cropToSquareDataUrl(file) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 600;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const min = Math.min(img.width, img.height);
+            const sx = (img.width - min) / 2;
+            const sy = (img.height - min) / 2;
+            ctx.drawImage(img, sx, sy, min, min, 0, 0, size, size);
+            resolve(canvas.toDataURL("image/jpeg", 0.85));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderDraftImages() {
+      const box = document.getElementById("cms-img-preview");
+      box.innerHTML = "";
+      draftImages.forEach((src, i) => {
+        const item = document.createElement("div");
+        item.className = "cms-img-item";
+        item.innerHTML = `<img src="${src}" alt=""><button type="button" class="btn-danger" style="padding:3px 6px; font-size:11px; width:100%;">削除</button>`;
+        item.querySelector("button").addEventListener("click", () => {
+          draftImages.splice(i, 1);
+          renderDraftImages();
+        });
+        box.appendChild(item);
+      });
+    }
+
+    document.getElementById("p-img-files").addEventListener("change", async e => {
+      const files = Array.from(e.target.files);
+      for (const f of files) {
+        if (draftImages.length >= 5) break;
+        const url = await cropToSquareDataUrl(f);
+        draftImages.push(url);
+      }
+      e.target.value = "";
+      renderDraftImages();
+    });
+
+    document.getElementById("save-settings").addEventListener("click", () => {
+      state.settings.r1 = Number(document.getElementById("set-r1").value);
+      state.settings.r2 = Number(document.getElementById("set-r2").value);
+      state.settings.r3 = Number(document.getElementById("set-r3").value);
+      state.settings.bufferDays = Number(document.getElementById("set-buf").value);
+      state.settings.buyoutMult = Number(document.getElementById("set-mult").value);
+      saveState();
+      document.getElementById("set-msg").textContent = "保存しました";
+      setTimeout(() => document.getElementById("set-msg").textContent = "", 2000);
+      renderCatalog();
+      renderAdmin();
+    });
+
+    document.getElementById("save-product").addEventListener("click", () => {
+      const editId = document.getElementById("edit-id").value;
+      const code = document.getElementById("p-code").value.trim();
+      const name = document.getElementById("p-name").value.trim();
+      const cost = Number(document.getElementById("p-cost").value);
+      const desc = document.getElementById("p-desc").value.trim();
+      if (!code || !name || !cost) return;
+
+      const imgs = draftImages.length ? [...draftImages] : [svgPlaceholder(code, name)];
+      if (editId) {
+        const idx = state.products.findIndex(p => p.id === editId);
+        if (idx >= 0) {
+          state.products[idx] = { ...state.products[idx], id: code, name, cost, desc, images: imgs };
+        }
+      } else {
+        state.products.push({ id: code, name, cost, desc, status: "available", returnDue: "", images: imgs });
+      }
+      saveState();
+      resetProductForm();
+      renderAdmin();
+      renderCatalog();
+      document.getElementById("prod-msg").textContent = "保存しました。";
+    });
+
+    function resetProductForm() {
+      document.getElementById("edit-id").value = "";
+      document.getElementById("p-code").value = "";
+      document.getElementById("p-name").value = "";
+      document.getElementById("p-cost").value = "";
+      document.getElementById("p-desc").value = "";
+      draftImages = [];
+      renderDraftImages();
+    }
+    document.getElementById("reset-product-form").addEventListener("click", resetProductForm);
+
+    function renderAdmin() {
+      document.getElementById("set-r1").value = state.settings.r1;
+      document.getElementById("set-r2").value = state.settings.r2;
+      document.getElementById("set-r3").value = state.settings.r3;
+      document.getElementById("set-buf").value = state.settings.bufferDays;
+      document.getElementById("set-mult").value = state.settings.buyoutMult;
+
+      const tbody = document.getElementById("admin-table-body");
+      tbody.innerHTML = "";
+      state.products.forEach(p => {
+        const nextStr = p.returnDue ? `${p.returnDue} / ${addDays(p.returnDue, Number(state.settings.bufferDays))}` : "-";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${p.id}</td>
+          <td>${p.name}</td>
+          <td>${(p.images || []).length}枚</td>
+          <td>¥${p.cost.toLocaleString()}</td>
+          <td>${statusLabel(p.status)}</td>
+          <td>${nextStr}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn-outline" style="padding:4px 8px; font-size:12px;" data-act="edit">編集</button>
+            <button class="btn-outline" style="padding:4px 8px; font-size:12px;" data-act="toggle">${p.status === "paused" ? "再開" : "停止"}</button>
+            <button class="btn-danger" style="padding:4px 8px; font-size:12px;" data-act="del">削除</button>
+          </td>
+        `;
+        tr.querySelector('[data-act="edit"]').addEventListener("click", () => {
+          document.getElementById("edit-id").value = p.id;
+          document.getElementById("p-code").value = p.id;
+          document.getElementById("p-name").value = p.name;
+          document.getElementById("p-cost").value = p.cost;
+          document.getElementById("p-desc").value = p.desc;
+          draftImages = [...(p.images || [])];
+          renderDraftImages();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        tr.querySelector('[data-act="toggle"]').addEventListener("click", () => {
+          p.status = p.status === "paused" ? "available" : "paused";
+          saveState();
+          renderAdmin();
+          renderCatalog();
+        });
+        tr.querySelector('[data-act="del"]').addEventListener("click", () => {
+          if (!confirm(`${p.name} を削除しますか？`)) return;
+          state.products = state.products.filter(x => x.id !== p.id);
+          saveState();
+          renderAdmin();
+          renderCatalog();
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Init
+    checkLock();
+    renderCatalog();
+    renderAdmin();
+  </script>
+</body>
+</html>
